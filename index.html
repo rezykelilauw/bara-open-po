@@ -67,17 +67,22 @@
 
       <!-- Hero Banner PO Info -->
       <div class="buyer-card bg-white rounded-3xl border border-neutral-200/80 shadow-sm backdrop-blur-md p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-        <!-- Left: Interactive Shirt Showcase (Hitam / Putih + Depan / Belakang) -->
-        <div class="lg:col-span-6 space-y-4">
-          <div class="relative bg-gradient-to-b from-neutral-50 to-neutral-100/80 rounded-2xl border border-neutral-200/60 h-[340px] sm:h-[400px] flex items-center justify-center p-4">
-            <canvas id="buyerShirtCanvas" width="440" height="380" class="max-w-full max-h-full object-contain"></canvas>
-            <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 border border-neutral-200 text-[11px] font-semibold text-neutral-800">
-              <span id="buyerColorBadge">Hitam</span> · <span id="buyerSideBadge">Depan</span>
+        <!-- Left: Interactive Shirt Showcase (Galeri Hitam / Putih sesuai upload Owner) -->
+        <div class="lg:col-span-6 space-y-3">
+          <div class="relative bg-neutral-100/80 rounded-2xl border border-neutral-200/70 overflow-hidden min-h-[300px] sm:min-h-[380px] flex items-center justify-center">
+            <img id="buyerMainImg" src="" alt="Foto Kaos" class="w-full h-auto max-h-[480px] object-contain block" />
+            <div id="buyerMainEmpty" class="hidden px-6 py-20 text-center text-xs text-neutral-400">
+              Belum ada foto untuk warna ini.
             </div>
-            <button type="button" id="buyerFlipBtn" class="absolute top-3 right-3 px-3 py-1.5 rounded-full bg-white border border-neutral-200 text-[11px] font-medium text-neutral-700 hover:border-neutral-900 transition-colors shadow-sm">
-              Lihat Belakang
-            </button>
+            <div class="absolute top-3 left-3 px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-neutral-200 text-[11px] font-semibold text-neutral-800">
+              <span id="buyerColorBadge">Hitam</span><span id="buyerSlideCount" class="text-neutral-400 font-medium"></span>
+            </div>
+            <button type="button" id="buyerPrevSlideBtn" aria-label="Foto sebelumnya" class="hidden absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-neutral-200 text-neutral-800 text-base font-bold shadow-sm items-center justify-center transition-all">‹</button>
+            <button type="button" id="buyerNextSlideBtn" aria-label="Foto berikutnya" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 hover:bg-white border border-neutral-200 text-neutral-800 text-base font-bold shadow-sm items-center justify-center transition-all">›</button>
           </div>
+
+          <!-- Thumbnail strip (muncul otomatis jika ada >1 foto) -->
+          <div id="buyerMainThumbs" class="hidden grid grid-cols-5 gap-2"></div>
 
           <!-- 2 Color Quick Switcher -->
           <div class="grid grid-cols-2 gap-2.5">
@@ -425,25 +430,40 @@
         <div class="lg:col-span-6 bg-white rounded-3xl border border-neutral-200/80 shadow-sm p-5 sm:p-6 space-y-5">
           <h3 class="text-sm font-bold text-neutral-900">2. Pasang Gambar Kaos & Foto Saat Dipakai</h3>
 
-          <div class="grid grid-cols-2 gap-3">
-            <label class="cursor-pointer p-3 rounded-2xl border border-dashed border-neutral-300 hover:border-neutral-900 text-center transition-colors">
-              <span class="block text-xs font-semibold text-neutral-900">Upload Kaos Hitam</span>
-              <span class="block text-[10px] text-neutral-400 mt-0.5">Tampak depan</span>
-              <input type="file" id="upBlackFront" accept="image/*" class="hidden" />
-            </label>
-            <label class="cursor-pointer p-3 rounded-2xl border border-dashed border-neutral-300 hover:border-neutral-900 text-center transition-colors">
-              <span class="block text-xs font-semibold text-neutral-900">Upload Kaos Putih</span>
-              <span class="block text-[10px] text-neutral-400 mt-0.5">Tampak depan</span>
-              <input type="file" id="upWhiteFront" accept="image/*" class="hidden" />
-            </label>
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold text-neutral-900">Gambar Utama · Kaos Hitam</span>
+                <p class="text-[10px] text-neutral-400">Hanya foto di bawah ini yang tampil ke pembeli (bisa depan, belakang, detail).</p>
+              </div>
+              <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-700">
+                + Tambah Foto
+                <input type="file" id="upBlackGallery" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="ownerBlackGalleryList" class="grid grid-cols-4 gap-2"></div>
           </div>
 
-          <div class="pt-3 border-t border-neutral-100">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-semibold text-neutral-900">Foto Kaos Saat Dipakai (Lookbook)</span>
-              <label class="cursor-pointer px-3 py-1.5 rounded-full bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-700">
+          <div class="pt-3 border-t border-neutral-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold text-neutral-900">Gambar Utama · Kaos Putih</span>
+                <p class="text-[10px] text-neutral-400">Hanya foto di bawah ini yang tampil ke pembeli (hapus dengan tombol ✕).</p>
+              </div>
+              <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-700">
                 + Tambah Foto
-                <input type="file" id="upLookbook" accept="image/*" class="hidden" />
+                <input type="file" id="upWhiteGallery" accept="image/*" multiple class="hidden" />
+              </label>
+            </div>
+            <div id="ownerWhiteGalleryList" class="grid grid-cols-4 gap-2"></div>
+          </div>
+
+          <div class="pt-3 border-t border-neutral-100 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-neutral-900">Foto Kaos Saat Dipakai (Lookbook)</span>
+              <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-700">
+                + Tambah Foto
+                <input type="file" id="upLookbook" accept="image/*" multiple class="hidden" />
               </label>
             </div>
             <div id="ownerLookbookList" class="grid grid-cols-4 gap-2"></div>
@@ -734,10 +754,11 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="text-sm font-bold text-neutral-900">4. Rekap Order PO (<span id="poOrderCount">0</span>)</h3>
-            <p class="text-xs text-neutral-500">Nomor order dibuat acak otomatis. Ubah status antara DP, Lunas, atau Sudah Diambil.</p>
+            <p class="text-xs text-neutral-500">Pesanan baru otomatis berstatus Belum Bayar. Ubah status setelah cek mutasi agar nominal & ringkasan keuangan ikut terupdate.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <button type="button" data-ord-filter="all" class="ord-flt-btn px-3 py-1 rounded-full text-[11px] font-medium">Semua</button>
+            <button type="button" data-ord-filter="Belum Bayar" class="ord-flt-btn px-3 py-1 rounded-full text-[11px] font-medium">Belum Bayar</button>
             <button type="button" data-ord-filter="DP" class="ord-flt-btn px-3 py-1 rounded-full text-[11px] font-medium">DP</button>
             <button type="button" data-ord-filter="Lunas" class="ord-flt-btn px-3 py-1 rounded-full text-[11px] font-medium">Lunas</button>
             <button type="button" data-ord-filter="Sudah Diambil" class="ord-flt-btn px-3 py-1 rounded-full text-[11px] font-medium">Sudah Diambil</button>
@@ -748,6 +769,30 @@
               Reset
             </button>
           </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-emerald-700">Uang Sudah Masuk</p>
+            <p id="sumPaidAmount" class="text-base font-bold text-emerald-900 mt-0.5">Rp 0</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-amber-700">Sisa Tagihan / Belum Bayar</p>
+            <p id="sumRemainingAmount" class="text-base font-bold text-amber-900 mt-0.5">Rp 0</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-neutral-50 border border-neutral-200/80">
+            <p class="text-[10px] uppercase tracking-wider font-semibold text-neutral-500">Total Kaos & Pesanan</p>
+            <p id="sumOrderPcs" class="text-base font-bold text-neutral-900 mt-0.5">0 pcs · 0 order</p>
+          </div>
+        </div>
+
+        <div class="relative">
+          <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path stroke-linecap="round" d="M20 20l-3.5-3.5"></path>
+          </svg>
+          <input type="text" id="orderSearchInput" placeholder="Cari nama pelanggan, no. order (PO-xxxx), no. WA, alamat, atau ukuran..." class="w-full pl-10 pr-9 py-2.5 rounded-xl border border-neutral-200 bg-neutral-50/70 focus:bg-white text-xs text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:border-neutral-900 transition-colors" />
+          <button type="button" id="clearOrderSearchBtn" aria-label="Hapus pencarian" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-neutral-200 text-neutral-500 text-xs font-bold items-center justify-center">✕</button>
         </div>
 
         <div class="overflow-x-auto">
@@ -770,6 +815,14 @@
     </div>
 
   </main>
+
+  <!-- Permanent Brand Credit -->
+  <footer class="w-full py-6 px-4 text-center">
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-neutral-200/80 shadow-sm text-[11px] text-neutral-500">
+      <span class="w-1.5 h-1.5 rounded-full bg-neutral-900"></span>
+      <span>Powered by <strong class="font-semibold text-neutral-900 tracking-wide">Lenthera Industry</strong></span>
+    </div>
+  </footer>
 
   <!-- Payment Instruction Modal (After Buyer Submits Form) -->
   <div id="payModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
@@ -914,7 +967,7 @@
       role: 'buyer',
       adminUnlocked: false,
       buyerColor: 'hitam',
-      buyerSide: 'front',
+      buyerSlideIdx: 0,
       sfHeight: 170,
       sfWeight: 65,
       sfFit: 'regular',
@@ -952,6 +1005,8 @@
         blackBack: DEFAULT_ASSETS.blackBack,
         whiteFront: DEFAULT_ASSETS.whiteFront,
         whiteBack: DEFAULT_ASSETS.whiteBack,
+        blackGallery: [{ id: 'blk-default', src: DEFAULT_ASSETS.blackFront }],
+        whiteGallery: [{ id: 'wht-default', src: DEFAULT_ASSETS.whiteFront }],
         lookbook: [
           { id: 'lb1', label: 'Hitam · Regular Fit (Size L)', src: DEFAULT_ASSETS.blackFront, bg: '#f4f4f5' },
           { id: 'lb2', label: 'Putih · Tampak Depan (Size M)', src: DEFAULT_ASSETS.whiteFront, bg: '#f4f4f5' },
@@ -962,6 +1017,7 @@
         sizeChart: cloneSizeChartCfg(DEFAULT_SIZE_CHART_CFG)
       },
       orderFilter: 'all',
+      orderSearch: '',
       hpp: { shirt: 62000, qty: 50, sell: 125000, pack: 3500, ad: 350000 },
       orders: [
         { orderNo: 'PO-7429', name: 'Rizky Pratama', phone: '081234567890', address: 'Jl. Magelang KM 5, Yogyakarta', color: 'Hitam', size: 'L', qty: 2, scheme: 'Lunas', method: 'QRIS', due: 250000, status: 'Lunas' },
@@ -987,6 +1043,48 @@
       });
     }
 
+    function normalizeMainGalleries(cfg) {
+      const toList = (existing, front, back, defBack, prefix) => {
+        if (Array.isArray(existing)) {
+          return existing.filter(x => x && x.src).map((x, i) => ({
+            id: x.id || `${prefix}-${i + 1}`,
+            src: x.src
+          }));
+        }
+        const list = [];
+        if (front) list.push({ id: `${prefix}-front`, src: front });
+        if (back && back !== defBack && back !== front) {
+          list.push({ id: `${prefix}-back`, src: back });
+        }
+        return list;
+      };
+      return {
+        blackGallery: toList(cfg.blackGallery, cfg.blackFront, cfg.blackBack, DEFAULT_ASSETS.blackBack, 'blk'),
+        whiteGallery: toList(cfg.whiteGallery, cfg.whiteFront, cfg.whiteBack, DEFAULT_ASSETS.whiteBack, 'wht')
+      };
+    }
+
+    function getOrderFinancials(o) {
+      const isDpScheme = String(o.scheme || '').toLowerCase().includes('dp');
+      const rawDue = Math.max(0, Number(o.due || 0));
+      const fullTotal = isDpScheme ? rawDue * 2 : rawDue;
+      const dpAmount = Math.round(fullTotal * 0.5);
+      const st = o.status || 'Belum Bayar';
+      let paid = 0;
+      let remaining = fullTotal;
+      if (st === 'Lunas' || st === 'Sudah Diambil') {
+        paid = fullTotal;
+        remaining = 0;
+      } else if (st === 'DP') {
+        paid = dpAmount;
+        remaining = fullTotal - dpAmount;
+      } else {
+        paid = 0;
+        remaining = fullTotal;
+      }
+      return { isDpScheme, rawDue, fullTotal, dpAmount, paid, remaining };
+    }
+
     // Load saved state safely
     try {
       const saved = localStorage.getItem('bara_open_po_v1');
@@ -999,6 +1097,7 @@
             adminWa: parsed.poConfig.adminWa ?? state.poConfig.adminWa,
             waBuyerTemplate: parsed.poConfig.waBuyerTemplate || DEFAULT_WA_BUYER_TPL,
             waOwnerTemplate: parsed.poConfig.waOwnerTemplate || DEFAULT_WA_OWNER_TPL,
+            ...normalizeMainGalleries(parsed.poConfig),
             bgStyle: { ...DEFAULT_BG_STYLE, ...(parsed.poConfig.bgStyle || {}) },
             sizeChart: cloneSizeChartCfg(parsed.poConfig.sizeChart || DEFAULT_SIZE_CHART_CFG)
           };
@@ -1056,6 +1155,7 @@
           adminWa: data.config.adminWa ?? state.poConfig.adminWa ?? '',
           waBuyerTemplate: data.config.waBuyerTemplate || DEFAULT_WA_BUYER_TPL,
           waOwnerTemplate: data.config.waOwnerTemplate || DEFAULT_WA_OWNER_TPL,
+          ...normalizeMainGalleries(data.config),
           bgStyle: { ...DEFAULT_BG_STYLE, ...(data.config.bgStyle || {}) },
           sizeChart: cloneSizeChartCfg(data.config.sizeChart || DEFAULT_SIZE_CHART_CFG)
         };
@@ -1295,13 +1395,53 @@
       document.getElementById('viewPoEta').textContent = c.eta;
 
       const isBlack = state.buyerColor === 'hitam';
-      const isBack = state.buyerSide === 'back';
-      const src = isBlack ? (isBack ? c.blackBack : c.blackFront) : (isBack ? c.whiteBack : c.whiteFront);
+      const gallery = isBlack ? (c.blackGallery || []) : (c.whiteGallery || []);
+      if (state.buyerSlideIdx >= gallery.length) state.buyerSlideIdx = 0;
+      if (state.buyerSlideIdx < 0) state.buyerSlideIdx = Math.max(0, gallery.length - 1);
 
-      document.getElementById('buyerColorBadge').textContent = isBlack ? 'Hitam' : 'Putih';
-      document.getElementById('buyerSideBadge').textContent = isBack ? 'Belakang' : 'Depan';
-      document.getElementById('buyerFlipBtn').textContent = isBack ? 'Lihat Depan' : 'Lihat Belakang';
-      drawShirtToCanvas(document.getElementById('buyerShirtCanvas'), src);
+      const mainImg = document.getElementById('buyerMainImg');
+      const mainEmpty = document.getElementById('buyerMainEmpty');
+      const prevBtn = document.getElementById('buyerPrevSlideBtn');
+      const nextBtn = document.getElementById('buyerNextSlideBtn');
+      const slideCountEl = document.getElementById('buyerSlideCount');
+      const thumbsWrap = document.getElementById('buyerMainThumbs');
+
+      document.getElementById('buyerColorBadge').textContent = isBlack ? 'Kaos Hitam' : 'Kaos Putih';
+
+      if (gallery.length > 0) {
+        mainImg.src = gallery[state.buyerSlideIdx].src;
+        mainImg.classList.remove('hidden');
+        mainEmpty.classList.add('hidden');
+      } else {
+        mainImg.src = '';
+        mainImg.classList.add('hidden');
+        mainEmpty.classList.remove('hidden');
+      }
+
+      const hasMulti = gallery.length > 1;
+      slideCountEl.textContent = hasMulti ? ` · ${state.buyerSlideIdx + 1}/${gallery.length}` : '';
+      prevBtn.classList.toggle('hidden', !hasMulti);
+      prevBtn.classList.toggle('flex', hasMulti);
+      nextBtn.classList.toggle('hidden', !hasMulti);
+      nextBtn.classList.toggle('flex', hasMulti);
+
+      if (hasMulti) {
+        thumbsWrap.classList.remove('hidden');
+        thumbsWrap.innerHTML = gallery.map((item, idx) => `
+          <button type="button" data-slide-idx="${idx}" class="rounded-xl overflow-hidden border-2 ${idx === state.buyerSlideIdx ? 'border-neutral-900' : 'border-neutral-200 hover:border-neutral-400'} bg-neutral-100 aspect-square transition-all">
+            <img src="${item.src}" alt="Foto ${idx + 1}" class="w-full h-full object-cover block" />
+          </button>
+        `).join('');
+        thumbsWrap.querySelectorAll('[data-slide-idx]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.buyerSlideIdx = parseInt(btn.dataset.slideIdx, 10) || 0;
+            renderBuyerView();
+          });
+        });
+      } else {
+        thumbsWrap.classList.add('hidden');
+        thumbsWrap.innerHTML = '';
+      }
 
       document.querySelectorAll('.bcol-btn').forEach(btn => {
         const active = btn.dataset.bcol === state.buyerColor;
@@ -1590,7 +1730,8 @@
       document.getElementById('sfOverlaySize').textContent = state.sfSize;
       document.getElementById('sfOverlayChest').textContent = `Lebar ${dim.chest} cm`;
       document.getElementById('sfOverlayLength').textContent = `${dim.length} cm`;
-      drawShirtToCanvas(sfCanvas, state.poConfig.blackFront);
+      const sfSrc = (state.poConfig.blackGallery && state.poConfig.blackGallery[0]?.src) || state.poConfig.blackFront || DEFAULT_ASSETS.blackFront;
+      drawShirtToCanvas(sfCanvas, sfSrc);
     }
 
     function renderOwnerView() {
@@ -1610,7 +1751,49 @@
       document.getElementById('edWaBuyerTpl').value = c.waBuyerTemplate || DEFAULT_WA_BUYER_TPL;
       document.getElementById('edWaOwnerTpl').value = c.waOwnerTemplate || DEFAULT_WA_OWNER_TPL;
 
-      document.getElementById('ownerLookbookList').innerHTML = c.lookbook.map(lb => `
+      const renderOwnerGalleryGrid = (elId, list, attrName) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (!list || list.length === 0) {
+          el.innerHTML = '<p class="col-span-4 text-[11px] text-neutral-400 py-3 text-center rounded-xl border border-dashed border-neutral-200">Belum ada foto. Klik "+ Tambah Foto" di atas.</p>';
+          return;
+        }
+        el.innerHTML = list.map((item, idx) => `
+          <div class="relative rounded-xl border border-neutral-200 p-1 bg-neutral-50">
+            <img src="${item.src}" alt="Foto ${idx + 1}" class="h-16 w-full object-contain" />
+            ${idx === 0 ? '<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-neutral-900/80 text-white text-[8px] font-semibold">Utama</span>' : ''}
+            <button type="button" ${attrName}="${item.id}" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold">✕</button>
+          </div>
+        `).join('');
+      };
+
+      renderOwnerGalleryGrid('ownerBlackGalleryList', c.blackGallery || [], 'data-del-blk');
+      renderOwnerGalleryGrid('ownerWhiteGalleryList', c.whiteGallery || [], 'data-del-wht');
+
+      document.querySelectorAll('[data-del-blk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.poConfig.blackGallery = (state.poConfig.blackGallery || []).filter(x => x.id !== btn.dataset.delBlk);
+          state.poConfig.blackFront = state.poConfig.blackGallery[0]?.src || '';
+          persist();
+          renderOwnerView();
+          renderBuyerView();
+          renderSizeSimulator();
+        });
+      });
+
+      document.querySelectorAll('[data-del-wht]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.poConfig.whiteGallery = (state.poConfig.whiteGallery || []).filter(x => x.id !== btn.dataset.delWht);
+          state.poConfig.whiteFront = state.poConfig.whiteGallery[0]?.src || '';
+          persist();
+          renderOwnerView();
+          renderBuyerView();
+        });
+      });
+
+      document.getElementById('ownerLookbookList').innerHTML = c.lookbook.length === 0
+        ? '<p class="col-span-4 text-[11px] text-neutral-400 py-3 text-center rounded-xl border border-dashed border-neutral-200">Belum ada foto lookbook.</p>'
+        : c.lookbook.map(lb => `
         <div class="relative rounded-xl border border-neutral-200 p-1 bg-neutral-50">
           <img src="${lb.src}" alt="${lb.label}" class="h-16 w-full object-contain" />
           <button type="button" data-del-lb="${lb.id}" class="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-red-600 text-white text-[10px] font-bold">✕</button>
@@ -1637,19 +1820,62 @@
           : 'ord-flt-btn px-3 py-1 rounded-full text-[11px] font-medium bg-neutral-100 text-neutral-600 hover:bg-neutral-200';
       });
 
-      const filteredOrders = state.orderFilter === 'all'
-        ? state.orders
-        : state.orders.filter(o => o.status === state.orderFilter);
+      const q = String(state.orderSearch || '').trim().toLowerCase();
+      const filteredOrders = state.orders.filter(o => {
+        const st = o.status || 'Belum Bayar';
+        const matchStatus = state.orderFilter === 'all' || st === state.orderFilter;
+        if (!matchStatus) return false;
+        if (!q) return true;
+        const hay = [o.orderNo, o.name, o.phone, o.address, o.color, o.size, o.scheme, o.method, st]
+          .map(v => String(v || '').toLowerCase())
+          .join(' ');
+        return hay.includes(q);
+      });
+      const clearSearchBtn = document.getElementById('clearOrderSearchBtn');
+      if (clearSearchBtn) {
+        clearSearchBtn.classList.toggle('hidden', !q);
+        clearSearchBtn.classList.toggle('flex', Boolean(q));
+      }
+
+      let totalPaidAll = 0;
+      let totalRemainingAll = 0;
+      let totalPcsAll = 0;
+      state.orders.forEach(o => {
+        const fin = getOrderFinancials(o);
+        totalPaidAll += fin.paid;
+        totalRemainingAll += fin.remaining;
+        totalPcsAll += Math.max(1, Number(o.qty || 1));
+      });
+      const sumPaidEl = document.getElementById('sumPaidAmount');
+      const sumRemEl = document.getElementById('sumRemainingAmount');
+      const sumPcsEl = document.getElementById('sumOrderPcs');
+      if (sumPaidEl) sumPaidEl.textContent = `Rp ${totalPaidAll.toLocaleString('id-ID')}`;
+      if (sumRemEl) sumRemEl.textContent = `Rp ${totalRemainingAll.toLocaleString('id-ID')}`;
+      if (sumPcsEl) sumPcsEl.textContent = `${totalPcsAll} pcs · ${state.orders.length} order`;
 
       document.getElementById('poOrderCount').textContent = filteredOrders.length;
       document.getElementById('poOrdersTable').innerHTML = filteredOrders.length === 0
         ? '<tr><td colspan="6" class="py-6 text-center text-neutral-400">Tidak ada pesanan pada filter ini.</td></tr>'
         : filteredOrders.map(o => {
-          const badgeCls = o.status === 'Sudah Diambil'
+          const fin = getOrderFinancials(o);
+          const st = o.status || 'Belum Bayar';
+          const badgeCls = st === 'Sudah Diambil'
             ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : o.status === 'Lunas'
+            : st === 'Lunas'
               ? 'bg-blue-50 text-blue-700 border-blue-200'
-              : 'bg-amber-50 text-amber-700 border-amber-200';
+              : st === 'DP'
+                ? 'bg-amber-50 text-amber-700 border-amber-200'
+                : 'bg-rose-50 text-rose-700 border-rose-200';
+          const displayNominal = (st === 'Lunas' || st === 'Sudah Diambil')
+            ? fin.fullTotal
+            : st === 'DP'
+              ? fin.dpAmount
+              : fin.rawDue;
+          const payDetailHtml = (st === 'Lunas' || st === 'Sudah Diambil')
+            ? `<p class="text-[10px] text-emerald-600 font-medium">Lunas 100% · ${o.method}</p>`
+            : st === 'DP'
+              ? `<p class="text-[10px] text-amber-600 font-medium">DP 50% · Sisa Rp ${fin.remaining.toLocaleString('id-ID')}</p><p class="text-[10px] text-neutral-400">${o.method}</p>`
+              : `<p class="text-[10px] text-rose-600 font-medium">Belum dibayar (${o.scheme})</p><p class="text-[10px] text-neutral-400">${o.method}${fin.isDpScheme ? ` · Total Rp ${fin.fullTotal.toLocaleString('id-ID')}` : ''}</p>`;
           return `
             <tr>
               <td class="py-3 pr-3 font-mono font-bold text-neutral-900 whitespace-nowrap">${o.orderNo || 'PO-0000'}</td>
@@ -1669,14 +1895,15 @@
                   : `<span class="whitespace-nowrap">${o.color} · Size ${o.size} (${o.qty} pcs)</span>`}
               </td>
               <td class="py-3 pr-3 whitespace-nowrap">
-                <p class="font-semibold text-neutral-900">Rp ${Number(o.due).toLocaleString('id-ID')}</p>
-                <p class="text-[10px] text-neutral-400">${o.scheme} · ${o.method}</p>
+                <p class="font-semibold text-neutral-900">Rp ${displayNominal.toLocaleString('id-ID')}</p>
+                ${payDetailHtml}
               </td>
               <td class="py-3">
                 <select data-status-order="${o.orderNo}" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold ${badgeCls} focus:outline-none">
-                  <option value="DP" ${o.status === 'DP' ? 'selected' : ''}>DP</option>
-                  <option value="Lunas" ${o.status === 'Lunas' ? 'selected' : ''}>Lunas</option>
-                  <option value="Sudah Diambil" ${o.status === 'Sudah Diambil' ? 'selected' : ''}>Sudah Diambil</option>
+                  <option value="Belum Bayar" ${st === 'Belum Bayar' ? 'selected' : ''}>Belum Bayar</option>
+                  <option value="DP" ${st === 'DP' ? 'selected' : ''}>DP</option>
+                  <option value="Lunas" ${st === 'Lunas' ? 'selected' : ''}>Lunas</option>
+                  <option value="Sudah Diambil" ${st === 'Sudah Diambil' ? 'selected' : ''}>Sudah Diambil</option>
                 </select>
               </td>
             </tr>
@@ -1692,6 +1919,13 @@
             showToast('Nomor WhatsApp pembeli tidak valid.');
             return;
           }
+          const fin = getOrderFinancials(ord);
+          const st = ord.status || 'Belum Bayar';
+          const waNominal = st === 'DP'
+            ? `Sisa pelunasan Rp ${fin.remaining.toLocaleString('id-ID')} (Total Rp ${fin.fullTotal.toLocaleString('id-ID')})`
+            : (st === 'Lunas' || st === 'Sudah Diambil')
+              ? `Rp ${fin.fullTotal.toLocaleString('id-ID')} (Lunas)`
+              : `Rp ${fin.rawDue.toLocaleString('id-ID')}`;
           const pesananText = String(ord.color || '').includes(' | ')
             ? `(${ord.qty} pcs)\n` + String(ord.color).split(' | ').map((line, i) => `${i + 1}. ${line}`).join('\n')
             : `${ord.color} · Size ${ord.size} (${ord.qty} pcs)`;
@@ -1704,7 +1938,7 @@
             pesanan: pesananText,
             skema: ord.scheme || '-',
             metode: ord.method || '-',
-            nominal: `Rp ${Number(ord.due || 0).toLocaleString('id-ID')}`,
+            nominal: waNominal,
             rekening: state.poConfig.bankInfo || '-'
           });
           window.open(`https://wa.me/${buyerPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
@@ -1715,13 +1949,24 @@
         sel.addEventListener('change', async () => {
           const ord = state.orders.find(x => x.orderNo === sel.dataset.statusOrder);
           if (ord) {
+            const fin = getOrderFinancials(ord);
             ord.status = sel.value;
+            if (ord.status === 'Lunas' || ord.status === 'Sudah Diambil') {
+              ord.scheme = 'Lunas';
+              ord.due = fin.fullTotal;
+            } else if (ord.status === 'DP') {
+              ord.scheme = 'DP 50%';
+              ord.due = fin.dpAmount;
+            }
             try {
               localStorage.setItem('bara_open_po_v1', JSON.stringify({ poConfig: state.poConfig, orders: state.orders }));
             } catch (e) {}
             renderOwnerView();
             if (sb && state.ownerUser) {
-              const { error } = await sb.from('po_orders').update({ status: ord.status }).eq('order_no', ord.orderNo);
+              const { error } = await sb
+                .from('po_orders')
+                .update({ status: ord.status, scheme: ord.scheme, due: ord.due })
+                .eq('order_no', ord.orderNo);
               if (error) {
                 showToast('Gagal update status di cloud');
                 return;
@@ -1781,6 +2026,7 @@
     document.querySelectorAll('.bcol-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         state.buyerColor = btn.dataset.bcol;
+        state.buyerSlideIdx = 0;
         if (state.orderItems.length) {
           state.orderItems[0].color = state.buyerColor === 'hitam' ? 'Hitam' : 'Putih';
         }
@@ -1802,8 +2048,17 @@
       updateFormTotal();
     });
 
-    document.getElementById('buyerFlipBtn').addEventListener('click', () => {
-      state.buyerSide = state.buyerSide === 'front' ? 'back' : 'front';
+    document.getElementById('buyerPrevSlideBtn').addEventListener('click', () => {
+      const gal = state.buyerColor === 'hitam' ? (state.poConfig.blackGallery || []) : (state.poConfig.whiteGallery || []);
+      if (gal.length < 2) return;
+      state.buyerSlideIdx = (state.buyerSlideIdx - 1 + gal.length) % gal.length;
+      renderBuyerView();
+    });
+
+    document.getElementById('buyerNextSlideBtn').addEventListener('click', () => {
+      const gal = state.buyerColor === 'hitam' ? (state.poConfig.blackGallery || []) : (state.poConfig.whiteGallery || []);
+      if (gal.length < 2) return;
+      state.buyerSlideIdx = (state.buyerSlideIdx + 1) % gal.length;
       renderBuyerView();
     });
 
@@ -1845,7 +2100,7 @@
 
       const due = schemeVal === 'dp' ? Math.round(full * 0.5) : full;
       const orderNo = 'PO-' + Math.floor(1000 + Math.random() * 9000);
-      const initStatus = schemeVal === 'dp' ? 'DP' : 'Lunas';
+      const initStatus = 'Belum Bayar';
 
       if (sb) {
         try {
@@ -1978,37 +2233,55 @@
     });
 
     function bindImageUpload(inputId, onResult) {
-      document.getElementById(inputId).addEventListener('change', async (e) => {
-        const f = e.target.files[0];
-        if (!f) return;
-        if (sb && state.ownerUser) {
-          try {
-            showToast('Mengunggah gambar ke cloud...');
-            const ext = (f.name.split('.').pop() || 'png').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'png';
-            const filePath = `assets/${inputId}-${Date.now()}.${ext}`;
-            const { error } = await sb.storage.from('po-assets').upload(filePath, f, { upsert: true });
-            if (!error) {
-              const { data } = sb.storage.from('po-assets').getPublicUrl(filePath);
-              if (data && data.publicUrl) {
-                onResult(data.publicUrl);
-                return;
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          let uploaded = false;
+          if (sb && state.ownerUser) {
+            try {
+              showToast(files.length > 1 ? `Mengunggah foto ${i + 1}/${files.length}...` : 'Mengunggah gambar ke cloud...');
+              const ext = (f.name.split('.').pop() || 'png').replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'png';
+              const filePath = `assets/${inputId}-${Date.now()}-${i}.${ext}`;
+              const { error } = await sb.storage.from('po-assets').upload(filePath, f, { upsert: true });
+              if (!error) {
+                const { data } = sb.storage.from('po-assets').getPublicUrl(filePath);
+                if (data && data.publicUrl) {
+                  onResult(data.publicUrl);
+                  uploaded = true;
+                }
               }
-            }
-          } catch (err) {}
+            } catch (err) {}
+          }
+          if (!uploaded) {
+            await new Promise(resolve => {
+              const r = new FileReader();
+              r.onload = ev => { onResult(ev.target.result); resolve(); };
+              r.onerror = () => resolve();
+              r.readAsDataURL(f);
+            });
+          }
         }
-        const r = new FileReader();
-        r.onload = ev => { onResult(ev.target.result); };
-        r.readAsDataURL(f);
+        e.target.value = '';
       });
     }
-    bindImageUpload('upBlackFront', (src) => {
-      state.poConfig.blackFront = src; persist(); renderBuyerView(); showToast('Gambar kaos hitam diperbarui');
+    bindImageUpload('upBlackGallery', (src) => {
+      if (!Array.isArray(state.poConfig.blackGallery)) state.poConfig.blackGallery = [];
+      state.poConfig.blackGallery.push({ id: 'blk-' + Date.now() + '-' + Math.floor(Math.random() * 1000), src });
+      state.poConfig.blackFront = state.poConfig.blackGallery[0].src;
+      persist(); renderOwnerView(); renderBuyerView(); renderSizeSimulator(); showToast('Foto kaos hitam ditambahkan');
     });
-    bindImageUpload('upWhiteFront', (src) => {
-      state.poConfig.whiteFront = src; persist(); renderBuyerView(); showToast('Gambar kaos putih diperbarui');
+    bindImageUpload('upWhiteGallery', (src) => {
+      if (!Array.isArray(state.poConfig.whiteGallery)) state.poConfig.whiteGallery = [];
+      state.poConfig.whiteGallery.push({ id: 'wht-' + Date.now() + '-' + Math.floor(Math.random() * 1000), src });
+      state.poConfig.whiteFront = state.poConfig.whiteGallery[0].src;
+      persist(); renderOwnerView(); renderBuyerView(); showToast('Foto kaos putih ditambahkan');
     });
     bindImageUpload('upLookbook', (src) => {
-      state.poConfig.lookbook.push({ id: 'lb-' + Date.now(), label: 'Foto Pemakaian Baru', src, bg: '#f4f4f5' });
+      state.poConfig.lookbook.push({ id: 'lb-' + Date.now() + '-' + Math.floor(Math.random() * 1000), label: 'Foto Pemakaian Baru', src, bg: '#f4f4f5' });
       persist(); renderOwnerView(); renderBuyerView(); showToast('Foto pemakaian ditambahkan');
     });
 
@@ -2067,6 +2340,25 @@
         renderOwnerView();
       });
     });
+
+    const orderSearchInputEl = document.getElementById('orderSearchInput');
+    if (orderSearchInputEl) {
+      orderSearchInputEl.addEventListener('input', (e) => {
+        state.orderSearch = e.target.value;
+        renderOwnerView();
+      });
+    }
+    const clearOrderSearchBtnEl = document.getElementById('clearOrderSearchBtn');
+    if (clearOrderSearchBtnEl) {
+      clearOrderSearchBtnEl.addEventListener('click', () => {
+        state.orderSearch = '';
+        if (orderSearchInputEl) {
+          orderSearchInputEl.value = '';
+          orderSearchInputEl.focus();
+        }
+        renderOwnerView();
+      });
+    }
 
     // Background Editor bindings
     document.querySelectorAll('.bg-preset-btn').forEach(btn => {
