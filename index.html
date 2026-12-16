@@ -321,6 +321,11 @@
             <input type="password" id="ownerPassIn" required minlength="6" placeholder="••••••••"
               class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-neutral-900" />
           </div>
+          <div id="ownerRegCodeWrap" class="hidden">
+            <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Kode Akses Pendaftaran</label>
+            <input type="text" id="ownerRegCodeIn" placeholder="Masukkan kode akses owner"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-neutral-900" />
+          </div>
           <p id="ownerLoginErr" class="hidden text-[11px] font-medium text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2"></p>
           <p id="ownerLoginOk" class="hidden text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2"></p>
           <button type="submit" id="ownerLoginSubmitBtn" class="w-full py-3 rounded-full bg-neutral-900 text-white text-xs font-bold hover:bg-neutral-800 transition-colors">
@@ -366,6 +371,11 @@
           <div>
             <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Subjudul Header (bawah Nama Brand)</label>
             <input type="text" id="edBrandSub" placeholder="Open Pre-Order Kaos" class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-xs" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Alamat Link Toko (?toko=...)</label>
+            <input type="text" id="edStoreSlug" placeholder="nama-toko-kamu" class="w-full px-3.5 py-2 rounded-xl border border-neutral-200 text-xs font-mono" />
+            <p id="edStoreUrlPreview" class="text-[10px] text-neutral-400 mt-1 truncate"></p>
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-neutral-600 mb-1">Judul Open PO</label>
@@ -1091,6 +1101,8 @@
       buyerSlideIdx: 0,
       sfHeight: 170,
       sfWeight: 65,
+      activeStoreId: 'main',
+      activeStoreSlug: 'main',
       sfFit: 'regular',
       sfSize: 'L',
       buyerSizeTab: 'sim',
@@ -1247,17 +1259,49 @@
         : 'px-2 py-0.5 rounded-full bg-amber-500/20 text-[10px] font-semibold text-amber-300';
     }
 
+    function getRequestedStoreSlug() {
+      try {
+        const q = new URLSearchParams(window.location.search);
+        return (q.get('toko') || '').trim().toLowerCase();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function applyLoadedConfigObject(cfg) {
+      if (!cfg || Object.keys(cfg).length === 0) return;
+      state.poConfig = {
+        ...state.poConfig,
+        ...cfg,
+        adminWa: cfg.adminWa ?? state.poConfig.adminWa ?? '',
+        waBuyerTemplate: cfg.waBuyerTemplate || DEFAULT_WA_BUYER_TPL,
+        waOwnerTemplate: cfg.waOwnerTemplate || DEFAULT_WA_OWNER_TPL,
+        ...normalizeMainGalleries(cfg),
+        bgStyle: { ...DEFAULT_BG_STYLE, ...(cfg.bgStyle || {}) },
+        sizeChart: cloneSizeChartCfg(cfg.sizeChart || DEFAULT_SIZE_CHART_CFG)
+      };
+    }
+
+    function getBuyerShareUrl() {
+      const base = window.location.href.split('#')[0].split('?')[0];
+      if (!state.activeStoreSlug || state.activeStoreSlug === 'main') return base;
+      return `${base}?toko=${encodeURIComponent(state.activeStoreSlug)}`;
+    }
+
     function scheduleCloudConfigSave() {
       if (!sb || !state.ownerUser) return;
       setCloudBadge('Menyimpan...', false);
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(async () => {
         try {
-          const { error } = await sb.from('po_settings').upsert({
-            id: 'main',
+          const payload = {
+            id: state.activeStoreId || 'main',
+            slug: state.activeStoreSlug || state.activeStoreId || 'main',
+            owner_id: state.ownerUser.id,
             config: state.poConfig,
             updated_at: new Date().toISOString()
-          });
+          };
+          const { error } = await sb.from('po_settings').upsert(payload);
           if (error) throw error;
           setCloudBadge('Tersimpan di Cloud ✓', true);
         } catch (err) {
@@ -1269,18 +1313,21 @@
     async function loadCloudConfig() {
       if (!sb) return;
       try {
-        const { data, error } = await sb.from('po_settings').select('config').eq('id', 'main').maybeSingle();
-        if (error || !data || !data.config || Object.keys(data.config).length === 0) return;
-        state.poConfig = {
-          ...state.poConfig,
-          ...data.config,
-          adminWa: data.config.adminWa ?? state.poConfig.adminWa ?? '',
-          waBuyerTemplate: data.config.waBuyerTemplate || DEFAULT_WA_BUYER_TPL,
-          waOwnerTemplate: data.config.waOwnerTemplate || DEFAULT_WA_OWNER_TPL,
-          ...normalizeMainGalleries(data.config),
-          bgStyle: { ...DEFAULT_BG_STYLE, ...(data.config.bgStyle || {}) },
-          sizeChart: cloneSizeChartCfg(data.config.sizeChart || DEFAULT_SIZE_CHART_CFG)
-        };
+        const reqSlug = getRequestedStoreSlug();
+        let res;
+        if (reqSlug) {
+          res = await sb.from('po_settings').select('id, slug, config').eq('slug', reqSlug).maybeSingle();
+          if (!res.data) {
+            res = await sb.from('po_settings').select('id, slug, config').eq('id', reqSlug).maybeSingle();
+          }
+        } else {
+          res = await sb.from('po_settings').select('id, slug, config').eq('id', 'main').maybeSingle();
+        }
+        const { data, error } = res || {};
+        if (error || !data || !data.config) return;
+        state.activeStoreId = data.id || 'main';
+        state.activeStoreSlug = data.slug || data.id || 'main';
+        applyLoadedConfigObject(data.config);
         try {
           localStorage.setItem('bara_open_po_v1', JSON.stringify({ poConfig: state.poConfig, orders: state.orders }));
         } catch (e) {}
@@ -1291,12 +1338,74 @@
       } catch (e) {}
     }
 
+    async function ensureOwnerStore(user) {
+      if (!sb || !user) return;
+      try {
+        const { data: ownStore, error } = await sb
+          .from('po_settings')
+          .select('id, slug, config')
+          .eq('owner_id', user.id)
+          .maybeSingle();
+        if (!error && ownStore) {
+          state.activeStoreId = ownStore.id;
+          state.activeStoreSlug = ownStore.slug || ownStore.id;
+          applyLoadedConfigObject(ownStore.config);
+        } else if (!error && !ownStore) {
+          // Check if 'main' exists without owner_id (first legacy owner claim)
+          const { data: mainRow } = await sb
+            .from('po_settings')
+            .select('id, slug, owner_id, config')
+            .eq('id', 'main')
+            .maybeSingle();
+          if (mainRow && !mainRow.owner_id) {
+            await sb.from('po_settings').update({ owner_id: user.id, slug: 'main' }).eq('id', 'main');
+            state.activeStoreId = 'main';
+            state.activeStoreSlug = 'main';
+            applyLoadedConfigObject(mainRow.config);
+          } else {
+            // Create brand-new isolated room for this owner
+            const shortId = user.id.replace(/-/g, '').slice(0, 8);
+            const newId = 'store_' + shortId;
+            const newSlug = 'toko-' + shortId.slice(0, 6);
+            state.activeStoreId = newId;
+            state.activeStoreSlug = newSlug;
+            state.orders = [];
+            state.poConfig = {
+              ...state.poConfig,
+              brand: 'TOKO SAYA',
+              brandSubtitle: 'Open Pre-Order Kaos',
+              title: 'Open PO Kaos Terbaru',
+              status: 'OPEN PO · Slot Terbatas',
+              desc: 'Sablon premium di atas bahan Cotton Combed 24s adem dan nyaman dipakai.',
+              bankInfo: 'Isi nomor rekening / QRIS toko Anda di Editor Owner',
+              adminWa: '',
+              blackGallery: [],
+              whiteGallery: [],
+              lookbookGallery: []
+            };
+            await sb.from('po_settings').upsert({
+              id: newId,
+              slug: newSlug,
+              owner_id: user.id,
+              config: state.poConfig,
+              updated_at: new Date().toISOString()
+            });
+          }
+        }
+        renderBuyerView();
+        renderSizeSimulator();
+        applyBuyerBackground();
+        renderOwnerView();
+      } catch (e) {}
+    }
+
     async function loadCloudOrders(showFeedback = false) {
       if (!sb || !state.ownerUser) return;
       try {
         const { data, error } = await sb
           .from('po_orders')
           .select('*')
+          .eq('store_id', state.activeStoreId || 'main')
           .order('created_at', { ascending: false });
         if (error) throw error;
         if (Array.isArray(data)) {
@@ -1861,6 +1970,12 @@
       const c = state.poConfig;
       document.getElementById('edBrand').value = c.brand;
       document.getElementById('edBrandSub').value = c.brandSubtitle ?? 'Open Pre-Order Kaos';
+      const slugIn = document.getElementById('edStoreSlug');
+      if (slugIn) {
+        slugIn.value = state.activeStoreSlug || 'main';
+        slugIn.disabled = state.activeStoreId === 'main';
+        document.getElementById('edStoreUrlPreview').textContent = 'Link pembeli: ' + getBuyerShareUrl();
+      }
       document.getElementById('edTitle').value = c.title;
       document.getElementById('edStatus').value = c.status;
       document.getElementById('edDesc').value = c.desc;
@@ -2090,7 +2205,8 @@
               const { error } = await sb
                 .from('po_orders')
                 .update({ status: ord.status, scheme: ord.scheme, due: ord.due })
-                .eq('order_no', ord.orderNo);
+                .eq('order_no', ord.orderNo)
+                .eq('store_id', state.activeStoreId || 'main');
               if (error) {
                 showToast('Gagal update status di cloud');
                 return;
@@ -2141,8 +2257,8 @@
     });
 
     const shareAction = () => {
-      const url = window.location.href.split('#')[0].split('?')[0];
-      copyText(url, 'Link Pembeli disalin! Tombol Editor otomatis tersembunyi');
+      const url = getBuyerShareUrl();
+      copyText(url, 'Link Pembeli khusus toko kamu berhasil disalin!');
     };
     document.getElementById('copyShareLinkBtn').addEventListener('click', shareAction);
     document.getElementById('ownerCopyLinkBtn').addEventListener('click', shareAction);
@@ -2229,6 +2345,7 @@
       if (sb) {
         try {
           const { error } = await sb.from('po_orders').insert([{
+            store_id: state.activeStoreId || 'main',
             order_no: orderNo,
             name,
             phone,
@@ -2340,6 +2457,14 @@
     document.getElementById('saveOwnerMetaBtn').addEventListener('click', () => {
       state.poConfig.brand = document.getElementById('edBrand').value.trim() || 'LENTHERA DIGITAL';
       state.poConfig.brandSubtitle = document.getElementById('edBrandSub').value.trim() || 'Open Pre-Order Kaos';
+      if (state.activeStoreId !== 'main') {
+        const rawSlug = (document.getElementById('edStoreSlug').value || '').trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-|-$/g, '');
+        if (rawSlug && rawSlug !== 'main') {
+          state.activeStoreSlug = rawSlug;
+          document.getElementById('edStoreSlug').value = rawSlug;
+          document.getElementById('edStoreUrlPreview').textContent = 'Link pembeli: ' + getBuyerShareUrl();
+        }
+      }
       state.poConfig.title = document.getElementById('edTitle').value.trim();
       state.poConfig.status = document.getElementById('edStatus').value.trim();
       state.poConfig.desc = document.getElementById('edDesc').value.trim();
@@ -2532,7 +2657,7 @@
         localStorage.setItem('bara_open_po_v1', JSON.stringify({ poConfig: state.poConfig, orders: state.orders }));
       } catch (e) {}
       if (sb && state.ownerUser) {
-        await sb.from('po_orders').delete().neq('order_no', '');
+        await sb.from('po_orders').delete().eq('store_id', state.activeStoreId || 'main');
       }
       renderOwnerView();
       showToast('Rekap pesanan dikosongkan');
@@ -2871,8 +2996,10 @@
         : 'py-2 rounded-xl text-xs font-semibold text-neutral-500 hover:text-neutral-900 transition-all';
       document.getElementById('ownerAuthTitle').textContent = isReg ? 'Daftar Akun Owner' : 'Login Dashboard Owner';
       document.getElementById('ownerAuthSubtitle').textContent = isReg
-        ? 'Daftar menggunakan email yang sudah diaktifkan oleh admin Lenthera Digital.'
+        ? 'Daftar akun admin baru menggunakan Kode Akses Owner.'
         : 'Masuk dengan akun admin untuk mengedit konten PO, tema background, size chart, dan melihat rekap pesanan.';
+      document.getElementById('ownerRegCodeWrap').classList.toggle('hidden', !isReg);
+      document.getElementById('ownerRegCodeIn').required = isReg;
       document.getElementById('ownerLoginSubmitBtn').textContent = isReg ? 'Daftar Akun Owner' : 'Masuk Dashboard Owner';
       document.getElementById('ownerLoginErr').classList.add('hidden');
       document.getElementById('ownerLoginOk').classList.add('hidden');
@@ -2898,18 +3025,19 @@
       btn.textContent = ownerAuthMode === 'register' ? 'Mendaftarkan akun...' : 'Memeriksa akun...';
       try {
         if (ownerAuthMode === 'register') {
-          const { data: wl, error: wlErr } = await sb
-            .from('whitelisted_emails')
-            .select('email')
-            .eq('email', email)
-            .maybeSingle();
-          if (wlErr) {
-            errEl.textContent = 'Daftar akun belum aktif di server (tabel whitelisted_emails belum dibuat di Supabase).';
-            errEl.classList.remove('hidden');
-            return;
+          const regCode = (document.getElementById('ownerRegCodeIn').value || '').trim().toUpperCase();
+          let codeValid = false;
+          let usingRpc = false;
+          const { data: rpcOk, error: rpcErr } = await sb.rpc('check_access_code', { p_code: regCode });
+          if (!rpcErr) {
+            usingRpc = true;
+            codeValid = Boolean(rpcOk);
+          } else {
+            // Fallback static codes if SQL RPC hasn't been installed yet
+            codeValid = ['LENTHERA2026', 'LENTHERA', 'AKHIRTAHUN'].includes(regCode);
           }
-          if (!wl) {
-            errEl.textContent = 'Email ini belum terdaftar di daftar akses aktif. Hubungi admin Lenthera Digital untuk aktivasi.';
+          if (!codeValid) {
+            errEl.textContent = 'Kode Akses tidak valid atau sudah pernah dipakai. Hubungi admin Lenthera Digital.';
             errEl.classList.remove('hidden');
             return;
           }
@@ -2917,17 +3045,23 @@
           if (error) {
             errEl.textContent = error.message || 'Gagal mendaftar. Coba periksa kembali email dan password.';
             errEl.classList.remove('hidden');
-          } else if (data && data.session && data.user) {
-            state.ownerUser = data.user;
-            e.target.reset();
-            updateOwnerGateUI();
-            loadCloudOrders(false);
-            showToast('Akun Owner berhasil dibuat & langsung masuk!');
           } else {
-            e.target.reset();
-            okEl.textContent = 'Pendaftaran berhasil! Cek inbox email kamu untuk verifikasi, lalu silakan masuk di tab Masuk.';
-            okEl.classList.remove('hidden');
-            setOwnerAuthMode('login');
+            if (usingRpc) {
+              try { await sb.rpc('consume_access_code', { p_code: regCode }); } catch (e) {}
+            }
+            if (data && data.session && data.user) {
+              state.ownerUser = data.user;
+              e.target.reset();
+              await ensureOwnerStore(data.user);
+              updateOwnerGateUI();
+              await loadCloudOrders(false);
+              showToast('Ruangan PO pribadi kamu berhasil dibuat!');
+            } else {
+              e.target.reset();
+              okEl.textContent = 'Pendaftaran berhasil! Cek inbox email kamu untuk verifikasi, lalu silakan masuk di tab Masuk.';
+              okEl.classList.remove('hidden');
+              setOwnerAuthMode('login');
+            }
           }
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
@@ -2937,9 +3071,10 @@
           } else if (data && data.user) {
             state.ownerUser = data.user;
             e.target.reset();
+            await ensureOwnerStore(data.user);
             updateOwnerGateUI();
-            loadCloudOrders(false);
-            showToast('Berhasil masuk sebagai Owner PO!');
+            await loadCloudOrders(false);
+            showToast('Berhasil masuk ke ruangan Owner PO!');
           }
         }
       } catch (err) {
@@ -3017,8 +3152,9 @@
           state.ownerUser = data.session.user;
           syncHeaderVisibility();
           if (state.role === 'owner') {
+            await ensureOwnerStore(data.session.user);
             updateOwnerGateUI();
-            loadCloudOrders(false);
+            await loadCloudOrders(false);
           }
         }
       } catch (e) {}
