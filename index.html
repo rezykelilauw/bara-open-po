@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BARA STUDIO — Platform Open PO Kaos</title>
+  <title>LENTHERA INDUSTRY — Platform Open PO Kaos</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -35,7 +35,7 @@
       <div id="hdrBrandWrap" class="flex items-center gap-2.5 select-none">
         <span class="w-2.5 h-2.5 rounded-full bg-neutral-900"></span>
         <div>
-          <span id="hdrBrand" class="text-sm font-bold tracking-wider uppercase text-neutral-900 block leading-none">BARA STUDIO</span>
+          <span id="hdrBrand" class="text-sm font-bold tracking-wider uppercase text-neutral-900 block leading-none">LENTHERA INDUSTRY</span>
           <span class="text-[10px] text-neutral-400">Open Pre-Order Kaos</span>
         </div>
       </div>
@@ -308,7 +308,7 @@
         <form id="ownerLoginForm" class="space-y-3.5">
           <div>
             <label class="block text-[11px] font-semibold text-neutral-700 mb-1">Email Admin</label>
-            <input type="email" id="ownerEmailIn" required placeholder="admin@barastudio.id"
+            <input type="email" id="ownerEmailIn" required placeholder="admin@lentheraindustry.id"
               class="w-full px-3.5 py-2.5 rounded-xl border border-neutral-200 text-xs focus:outline-none focus:border-neutral-900" />
           </div>
           <div>
@@ -601,7 +601,7 @@
               <div id="bgMiniPattern" class="absolute inset-0 pointer-events-none"></div>
               <div id="bgMiniDecor" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
               <div class="relative z-10 flex items-center justify-between">
-                <span class="px-2.5 py-1 rounded-full bg-white/90 text-[10px] font-bold text-neutral-900 shadow-sm">BARA STUDIO</span>
+                <span class="px-2.5 py-1 rounded-full bg-white/90 text-[10px] font-bold text-neutral-900 shadow-sm">LENTHERA INDUSTRY</span>
                 <span class="px-2 py-0.5 rounded-full bg-neutral-900 text-white text-[9px] font-semibold">OPEN PO</span>
               </div>
               <div id="bgMiniCard" class="relative z-10 rounded-xl border border-neutral-200/80 p-3 shadow-sm backdrop-blur-md space-y-1.5" style="background-color:rgba(255,255,255,0.96);">
@@ -821,12 +821,9 @@
 
   </main>
 
-  <!-- Permanent Brand Credit -->
-  <footer class="w-full py-6 px-4 text-center">
-    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-neutral-200/80 shadow-sm text-[11px] text-neutral-500">
-      <span class="w-1.5 h-1.5 rounded-full bg-neutral-900"></span>
-      <span>Powered by <strong class="font-semibold text-neutral-900 tracking-wide">Lenthera Industry</strong></span>
-    </div>
+  <!-- Permanent Brand Watermark -->
+  <footer class="w-full py-6 px-4 text-center select-none">
+    <p class="text-[11px] font-medium text-neutral-400 tracking-wide">Powered by Lenthera Industry</p>
   </footer>
 
   <!-- Payment Instruction Modal (After Buyer Submits Form) -->
@@ -1089,7 +1086,7 @@
       buyerSizeTab: 'sim',
       orderItems: [{ color: 'Hitam', sleeve: 'pendek', size: 'L', qty: 1 }],
       poConfig: {
-        brand: 'BARA STUDIO',
+        brand: 'LENTHERA INDUSTRY',
         title: 'Kaos Edisi Komunitas Jogja 2027',
         status: 'OPEN PO BATCH #4 · Tutup 20 Des 2026',
         desc: 'Sablon Plastisol premium di atas bahan Cotton Combed 24s (185 gsm) yang adem, tebal pas, dan tidak menerawang. Tersedia pilihan warna Hitam & Putih.',
@@ -1098,7 +1095,7 @@
         longSleeveExtra: 15000,
         fabric: 'Combed 24s · Plastisol',
         eta: '10–14 Hari Kerja',
-        bankInfo: 'BCA 1234567890 a/n Bara Studio · atau Scan QRIS di WhatsApp Admin',
+        bankInfo: 'BCA 1234567890 a/n Lenthera Industry · atau Scan QRIS di WhatsApp Admin',
         adminWa: '',
         waBuyerTemplate:
           'Halo Admin {brand}, saya sudah isi form Open PO {judul_po}:\n' +
@@ -2044,7 +2041,7 @@
             ? `(${ord.qty} pcs)\n` + String(ord.color).split(' | ').map((line, i) => `${i + 1}. ${line}`).join('\n')
             : `${ord.color} · Size ${ord.size} (${ord.qty} pcs)`;
           const msg = fillWaTemplate(state.poConfig.waOwnerTemplate || DEFAULT_WA_OWNER_TPL, {
-            brand: state.poConfig.brand || 'BARA STUDIO',
+            brand: state.poConfig.brand || 'LENTHERA INDUSTRY',
             judul_po: state.poConfig.title || '',
             order_no: ord.orderNo || '-',
             nama: ord.name || '',
@@ -2256,7 +2253,7 @@
       document.getElementById('pmWaPreview').textContent = fillWaTemplate(
         state.poConfig.waBuyerTemplate || DEFAULT_WA_BUYER_TPL,
         {
-          brand: state.poConfig.brand || 'BARA STUDIO',
+          brand: state.poConfig.brand || 'LENTHERA INDUSTRY',
           judul_po: state.poConfig.title || '',
           order_no: orderNo,
           nama: name,
@@ -2328,7 +2325,7 @@
 
     // Owner Editor Bindings
     document.getElementById('saveOwnerMetaBtn').addEventListener('click', () => {
-      state.poConfig.brand = document.getElementById('edBrand').value.trim() || 'BARA STUDIO';
+      state.poConfig.brand = document.getElementById('edBrand').value.trim() || 'LENTHERA INDUSTRY';
       state.poConfig.title = document.getElementById('edTitle').value.trim();
       state.poConfig.status = document.getElementById('edStatus').value.trim();
       state.poConfig.desc = document.getElementById('edDesc').value.trim();
