@@ -459,12 +459,17 @@
           </div>
 
           <div class="pt-3 border-t border-neutral-100 space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-semibold text-neutral-900">Foto Kaos Saat Dipakai (Lookbook)</span>
-              <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-700">
-                + Tambah Foto
-                <input type="file" id="upLookbook" accept="image/*" multiple class="hidden" />
-              </label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="openLookbookAiBtn" class="shrink-0 inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-emerald-600 text-white text-[11px] font-semibold hover:bg-emerald-500 transition shadow-sm">
+                  <span>✨ Buat Lookbook AI</span>
+                </button>
+                <label class="cursor-pointer shrink-0 px-3 py-1.5 rounded-full bg-neutral-900 text-white text-[11px] font-semibold hover:bg-neutral-700">
+                  + Tambah Foto
+                  <input type="file" id="upLookbook" accept="image/*" multiple class="hidden" />
+                </label>
+              </div>
             </div>
             <div id="ownerLookbookList" class="grid grid-cols-4 gap-2"></div>
           </div>
@@ -851,6 +856,115 @@
   <!-- Toast -->
   <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-300">
     <div id="toastMsg" class="px-4 py-2.5 rounded-full bg-neutral-900 text-white text-xs font-medium shadow-lg">Tersimpan</div>
+  </div>
+
+  <!-- Studio Lookbook AI Modal (Gratis Rp0 via Gemini) -->
+  <div id="lookbookAiModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-neutral-200 overflow-hidden my-auto">
+      <div class="px-5 sm:px-6 py-4 bg-neutral-950 text-white flex items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm sm:text-base font-bold">✨ Studio Lookbook AI</h3>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">GRATIS Rp0</span>
+          </div>
+          <p class="text-[11px] text-neutral-400 mt-0.5">Racik prompt lookbook profesional otomatis → buat gambar gratis di Gemini → unggah ke Lookbook.</p>
+        </div>
+        <button type="button" id="closeLookbookAiBtn" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-bold flex items-center justify-center transition" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="p-5 sm:p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <!-- 1. Jenis Gambar -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-neutral-900">1. Jenis Gambar yang Anda Punya</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="aiTypeMockupBtn" class="p-2.5 rounded-2xl border-2 border-neutral-900 bg-neutral-50 text-left transition">
+              <div class="text-xs font-bold text-neutral-900">Foto Mockup Kaos</div>
+              <div class="text-[10px] text-neutral-500 mt-0.5">Desain sudah menempel di kaos</div>
+            </button>
+            <button type="button" id="aiTypeArtworkBtn" class="p-2.5 rounded-2xl border border-neutral-200 bg-white hover:bg-neutral-50 text-left transition">
+              <div class="text-xs font-bold text-neutral-900">File Desain Mentah</div>
+              <div class="text-[10px] text-neutral-500 mt-0.5">Hanya file grafis/PNG tanpa kaos</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 1B. Posisi Sablon (khusus Desain Mentah) -->
+        <div id="aiPlacementWrap" class="hidden space-y-1.5">
+          <div class="text-xs font-bold text-neutral-900">Posisi Sablon di Kaos</div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-ai-place="front_center" class="ai-place-btn px-2.5 py-2 rounded-xl border border-neutral-900 bg-neutral-900 text-white text-[11px] font-semibold transition">Tengah Dada</button>
+            <button type="button" data-ai-place="left_chest" class="ai-place-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition">Logo Dada Kiri</button>
+            <button type="button" data-ai-place="back_center" class="ai-place-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition">Punggung Belakang</button>
+          </div>
+        </div>
+
+        <!-- 2. Warna Kaos, Model & Potongan -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="aiColorSelect" class="block text-[11px] font-bold text-neutral-700 mb-1">Warna Kaos</label>
+            <select id="aiColorSelect" class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold bg-white">
+              <option value="hitam pekat">Kaos Hitam</option>
+              <option value="putih bersih">Kaos Putih</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiModelSelect" class="block text-[11px] font-bold text-neutral-700 mb-1">Model</label>
+            <select id="aiModelSelect" class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold bg-white">
+              <option value="pria muda Indonesia">Model Pria</option>
+              <option value="wanita muda Indonesia">Model Wanita</option>
+            </select>
+          </div>
+          <div>
+            <label for="aiFitSelect" class="block text-[11px] font-bold text-neutral-700 mb-1">Potongan</label>
+            <select id="aiFitSelect" class="w-full px-3 py-2 rounded-xl border border-neutral-200 text-xs font-semibold bg-white">
+              <option value="oversized / boxy fit">Oversized Fit</option>
+              <option value="regular fit rapi">Regular Fit</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3. Suasana Lookbook -->
+        <div class="space-y-1.5">
+          <div class="text-xs font-bold text-neutral-900">2. Pilih Suasana Foto Lookbook</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-ai-scene="streetwear" class="ai-scene-btn px-2.5 py-2 rounded-xl border border-neutral-900 bg-neutral-900 text-white text-[11px] font-semibold transition">Streetwear Outdoor</button>
+            <button type="button" data-ai-scene="studio" class="ai-scene-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition">Studio Minimalis</button>
+            <button type="button" data-ai-scene="cafe" class="ai-scene-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition">Cafe Casual</button>
+            <button type="button" data-ai-scene="urban" class="ai-scene-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition">Urban Malam</button>
+          </div>
+        </div>
+
+        <!-- 4. Prompt Otomatis -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-neutral-900">Prompt Otomatis Siap Pakai</span>
+            <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">Dilengkapi pengaman upload</span>
+          </div>
+          <textarea id="aiLookbookPromptOut" readonly rows="5" class="w-full p-3 rounded-2xl bg-neutral-50 border border-neutral-200 text-[11px] text-neutral-700 leading-relaxed font-mono focus:outline-none"></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <button type="button" id="aiCopyOpenGeminiBtn" class="flex-1 py-2.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-sm">
+            Salin Prompt &amp; Buka Gemini (Gratis) ↗
+          </button>
+          <button type="button" id="aiCopyOnlyBtn" class="py-2.5 px-4 rounded-2xl bg-neutral-100 hover:bg-neutral-200 text-neutral-800 text-xs font-bold transition">
+            Salin Saja
+          </button>
+        </div>
+
+        <!-- Upload Result Bar -->
+        <div class="rounded-2xl bg-neutral-900 text-neutral-200 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-[11px] leading-relaxed">
+            <strong class="text-white">Cara di Gemini (15 detik):</strong> Paste prompt (<code class="px-1 py-0.5 rounded bg-white/10 text-emerald-300">Ctrl+V</code>) + unggah foto desain/mockup Anda → Download hasilnya → Unggah di tombol kanan ini.
+          </p>
+          <label class="cursor-pointer shrink-0 inline-flex items-center justify-center px-3.5 py-2 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 text-xs font-bold transition">
+            + Unggah Hasil Gemini
+            <input type="file" id="upLookbookAi" accept="image/*" multiple class="hidden" />
+          </label>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -2283,6 +2397,118 @@
     bindImageUpload('upLookbook', (src) => {
       state.poConfig.lookbook.push({ id: 'lb-' + Date.now() + '-' + Math.floor(Math.random() * 1000), label: 'Foto Pemakaian Baru', src, bg: '#f4f4f5' });
       persist(); renderOwnerView(); renderBuyerView(); showToast('Foto pemakaian ditambahkan');
+    });
+
+    // ==================== STUDIO LOOKBOOK AI (GRATIS Rp0) ====================
+    const aiLbState = { type: 'mockup', place: 'front_center', scene: 'streetwear' };
+    const AI_LB_SCENES = {
+      streetwear: 'latar bangunan beton minimalis modern dengan cahaya sore natural',
+      studio: 'studio fotografi putih bersih bergaya editorial dengan bayangan jendela halus',
+      cafe: 'suasana outdoor coffee shop estetik yang hangat dan natural',
+      urban: 'jalan kota modern saat senja dengan bokeh lampu hangat sinematik'
+    };
+    const AI_LB_PLACES = {
+      front_center: { label: 'tengah dada depan ukuran besar (A3/A4)', pose: 'pose berdiri santai menghadap kamera' },
+      left_chest: { label: 'dada kiri atas ukuran kecil seperti logo brand', pose: 'pose berdiri santai menghadap kamera' },
+      back_center: { label: 'tengah punggung belakang ukuran besar (A3)', pose: 'pose tampak belakang sedikit menoleh ke samping agar desain punggung terlihat jelas dan utuh' }
+    };
+
+    function buildLookbookAiPrompt() {
+      const color = document.getElementById('aiColorSelect')?.value || 'hitam pekat';
+      const model = document.getElementById('aiModelSelect')?.value || 'pria muda Indonesia';
+      const fit = document.getElementById('aiFitSelect')?.value || 'oversized / boxy fit';
+      const fabric = (state.poConfig && state.poConfig.fabric) ? state.poConfig.fabric : 'Cotton Combed 24s Plastisol';
+      const sceneDesc = AI_LB_SCENES[aiLbState.scene] || AI_LB_SCENES.streetwear;
+      const guard = "INSTRUKSI PENTING: Cek apakah saya sudah melampirkan gambar di pesan ini. Jika BELUM ada foto mockup kaos atau file desain yang saya unggah, JANGAN langsung membuat gambar acak dulu — cukup balas singkat: 'Silakan unggah foto mockup kaos atau file desain Anda sekarang, nanti langsung saya buatkan foto Lookbook-nya!' Begitu saya unggah gambarnya, langsung buatkan foto Lookbook sesuai detail berikut:\n\n";
+
+      if (aiLbState.type === 'artwork') {
+        const pl = AI_LB_PLACES[aiLbState.place] || AI_LB_PLACES.front_center;
+        return guard + `Buatkan foto editorial lookbook fashion realistis rasio 3:4. Seorang ${model} memakai kaos warna ${color} potongan ${fit} berbahan ${fabric}, dengan ${pl.pose}. Gunakan gambar grafis yang saya unggah sebagai sablon plastisol di bagian ${pl.label}. WAJIB pertahankan 100% bentuk, warna, dan teks desain sablon persis seperti file asli tanpa mengubah huruf atau grafisnya, menempel natural mengikuti lekukan dan tekstur kain katun. Latar ${sceneDesc}. Pencahayaan fotografi komersial tajam, tanpa teks tambahan atau watermark.`;
+      }
+      return guard + `Buatkan foto editorial lookbook fashion realistis rasio 3:4. Seorang ${model} memakai kaos warna ${color} potongan ${fit} (${fabric}) persis seperti foto mockup kaos yang saya unggah. WAJIB pertahankan 100% warna kain, posisi, ukuran, teks, dan seluruh detail desain sablon persis sama dengan foto mockup referensi tanpa mengubah grafisnya. Pose berdiri santai dan natural di ${sceneDesc}. Pencahayaan fotografi komersial tajam, tekstur kain katun terlihat nyata, tanpa teks tambahan atau watermark.`;
+    }
+
+    function syncLookbookAiUI() {
+      const mBtn = document.getElementById('aiTypeMockupBtn');
+      const aBtn = document.getElementById('aiTypeArtworkBtn');
+      const pWrap = document.getElementById('aiPlacementWrap');
+      if (mBtn && aBtn && pWrap) {
+        if (aiLbState.type === 'mockup') {
+          mBtn.className = 'p-2.5 rounded-2xl border-2 border-neutral-900 bg-neutral-50 text-left transition';
+          aBtn.className = 'p-2.5 rounded-2xl border border-neutral-200 bg-white hover:bg-neutral-50 text-left transition';
+          pWrap.classList.add('hidden');
+        } else {
+          aBtn.className = 'p-2.5 rounded-2xl border-2 border-neutral-900 bg-neutral-50 text-left transition';
+          mBtn.className = 'p-2.5 rounded-2xl border border-neutral-200 bg-white hover:bg-neutral-50 text-left transition';
+          pWrap.classList.remove('hidden');
+        }
+      }
+      document.querySelectorAll('.ai-place-btn').forEach(btn => {
+        const active = btn.dataset.aiPlace === aiLbState.place;
+        btn.className = active
+          ? 'ai-place-btn px-2.5 py-2 rounded-xl border border-neutral-900 bg-neutral-900 text-white text-[11px] font-semibold transition'
+          : 'ai-place-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition';
+      });
+      document.querySelectorAll('.ai-scene-btn').forEach(btn => {
+        const active = btn.dataset.aiScene === aiLbState.scene;
+        btn.className = active
+          ? 'ai-scene-btn px-2.5 py-2 rounded-xl border border-neutral-900 bg-neutral-900 text-white text-[11px] font-semibold transition'
+          : 'ai-scene-btn px-2.5 py-2 rounded-xl border border-neutral-200 bg-white text-neutral-700 text-[11px] font-semibold hover:bg-neutral-50 transition';
+      });
+      const out = document.getElementById('aiLookbookPromptOut');
+      if (out) out.value = buildLookbookAiPrompt();
+    }
+
+    function copyLookbookPrompt(openGemini) {
+      const txt = buildLookbookAiPrompt();
+      const doFallback = () => {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(doFallback);
+      } else {
+        doFallback();
+      }
+      showToast(openGemini ? 'Prompt disalin! Membuka Gemini...' : 'Prompt Lookbook berhasil disalin');
+      if (openGemini) window.open('https://gemini.google.com', '_blank', 'noopener,noreferrer');
+    }
+
+    document.getElementById('openLookbookAiBtn')?.addEventListener('click', () => {
+      syncLookbookAiUI();
+      document.getElementById('lookbookAiModal')?.classList.remove('hidden');
+    });
+    document.getElementById('closeLookbookAiBtn')?.addEventListener('click', () => {
+      document.getElementById('lookbookAiModal')?.classList.add('hidden');
+    });
+    document.getElementById('lookbookAiModal')?.addEventListener('click', (e) => {
+      if (e.target.id === 'lookbookAiModal') document.getElementById('lookbookAiModal').classList.add('hidden');
+    });
+    document.getElementById('aiTypeMockupBtn')?.addEventListener('click', () => { aiLbState.type = 'mockup'; syncLookbookAiUI(); });
+    document.getElementById('aiTypeArtworkBtn')?.addEventListener('click', () => { aiLbState.type = 'artwork'; syncLookbookAiUI(); });
+    document.querySelectorAll('.ai-place-btn').forEach(btn => {
+      btn.addEventListener('click', () => { aiLbState.place = btn.dataset.aiPlace; syncLookbookAiUI(); });
+    });
+    document.querySelectorAll('.ai-scene-btn').forEach(btn => {
+      btn.addEventListener('click', () => { aiLbState.scene = btn.dataset.aiScene; syncLookbookAiUI(); });
+    });
+    ['aiColorSelect', 'aiModelSelect', 'aiFitSelect'].forEach(id => {
+      document.getElementById(id)?.addEventListener('change', syncLookbookAiUI);
+    });
+    document.getElementById('aiCopyOpenGeminiBtn')?.addEventListener('click', () => copyLookbookPrompt(true));
+    document.getElementById('aiCopyOnlyBtn')?.addEventListener('click', () => copyLookbookPrompt(false));
+
+    bindImageUpload('upLookbookAi', (src) => {
+      state.poConfig.lookbook.push({ id: 'lb-' + Date.now() + '-' + Math.floor(Math.random() * 1000), label: 'Lookbook AI', src, bg: '#f4f4f5' });
+      persist(); renderOwnerView(); renderBuyerView();
+      document.getElementById('lookbookAiModal')?.classList.add('hidden');
+      showToast('Foto Lookbook AI berhasil ditambahkan!');
     });
 
     document.getElementById('refreshOrdersBtn').addEventListener('click', () => {
